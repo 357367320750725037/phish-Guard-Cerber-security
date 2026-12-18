@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PhishGuard – Phishing Awareness Training</title>
+<meta name="claude:search" content="Interactive phishing awareness training portal. Users review eight simulated emails and decide if each is safe or phishing, get instant feedback and a score, then practise with a URL checker and an email header analyzer. Styled like a mail inbox; similar to a security awareness quiz.">
+<style>
+:root{--bg:#f4f7f6;--surface:#fff;--ink:#14231f;--muted:#5b6e68;--line:#d6e0dc;--accent:#0f7a66;--accent-ink:#fff;--bad:#b3261e;--badbg:#fdecea;--ok:#1b6e3a;--okbg:#e6f4ea;--warn:#8a5a00;--warnbg:#fff4d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1715;--surface:#16231f;--ink:#e6f0ed;--muted:#97aca6;--line:#2b3d38;--accent:#3fc2a6;--accent-ink:#06201a;--bad:#ff8a80;--badbg:#3a1a18;--ok:#7bd89a;--okbg:#17301f;--warn:#f2c76b;--warnbg:#3a2f10}}
+:root[data-theme="dark"]{--bg:#0e1715;--surface:#16231f;--ink:#e6f0ed;--muted:#97aca6;--line:#2b3d38;--accent:#3fc2a6;--accent-ink:#06201a;--bad:#ff8a80;--badbg:#3a1a18;--ok:#7bd89a;--okbg:#17301f;--warn:#f2c76b;--warnbg:#3a2f10}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;line-height:1.2;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+header h1{font-size:1.4rem}header p{margin:0;color:var(--muted);font-size:.85rem}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-weight:600;padding:10px 12px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+.mail-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;font-size:.9rem}
+.mail-head b{display:block;font-size:1.05rem;margin-bottom:4px}
+.mail-head span{color:var(--muted);word-break:break-all}
+.body{white-space:pre-wrap;margin:0 0 12px}
+.link{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:4px;font-weight:600;border:0;font-size:.95rem;cursor:pointer}
+.linkbox{margin-top:10px;font:.85rem ui-monospace,Menlo,Consolas,monospace;background:var(--warnbg);color:var(--warn);padding:8px;border-radius:4px;word-break:break-all}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{flex:1;min-width:130px;padding:12px;border-radius:4px;border:2px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.btn.fill{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.fb{border-left:5px solid;padding:12px;border-radius:4px;margin-top:14px}
+.fb.good{background:var(--okbg);border-color:var(--ok)}.fb.bad{background:var(--badbg);border-color:var(--bad)}
+.fb h3{font-size:1.05rem;margin-bottom:6px}.fb ul{margin:6px 0 0;padding-left:20px}
+textarea,input[type=text]{width:100%;font:.9rem ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+label{font-weight:600;display:block;margin:10px 0 4px}
+.res{margin-top:12px}.res div{padding:8px 10px;border-radius:4px;margin-bottom:6px;font-size:.92rem}
+.res .r{background:var(--badbg);color:var(--bad)}.res .g{background:var(--okbg);color:var(--ok)}
+.big{font-family:Georgia,serif;font-size:3rem;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>PhishGuard</h1><p>Phishing awareness training · built with OWASP secure coding</p></div></header>
+<nav role="tablist" id="tabs">
+<button role="tab" data-t="sim" aria-selected="true">Simulator</button>
+<button role="tab" data-t="ana" aria-selected="false">Analyzer</button>
+<button role="tab" data-t="sec" aria-selected="false">Security</button>
+</nav>
+<main id="view"></main>
+</div>
+<script>
+"use strict";
+// ---------- helpers (all dynamic text goes through textContent = XSS-safe) ----------
+function el(tag, props, kids){var e=document.createElement(tag);props=props||{};
+  for(var k in props){if(k==="text")e.textContent=props[k];else if(k==="class")e.className=props[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k]);}
+  (kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e;}
+function sanitize(s){return String(s).replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,4000);}
+var view=document.getElementById("view");
+
+// ---------- scenarios ----------
+var S=[
+{from:"Microsoft Security <no-reply@micros0ft-support.com>",subj:"URGENT: Your account will be closed in 24 hours",body:"Dear user,\n\nWe detected unusual sign-in activity. Verify your password within 24 hours or your account will be permanently closed.",btn:"Verify now",url:"http://micros0ft-support.com.login-check.xyz/verify",phish:true,
+ flags:["Sender domain uses a zero instead of the letter o: micros0ft","The real domain of the link is login-check.xyz, not Microsoft","Artificial urgency and a threat","Link is not HTTPS"]},
+{from:"HR Team <hr@yourcompany.com>",subj:"Team meeting moved to Thursday 3 PM",body:"Hi all,\n\nThe monthly team meeting has moved to Thursday at 3 PM in Room B. The agenda is already on the shared calendar. No action is needed.",btn:"",url:"",phish:false,
+ flags:["Internal domain matches the company","No link, no attachment, no request for credentials","Normal tone, no pressure"]},
+{from:"PayPal <service@paypa1.com>",subj:"You received a payment of $450.00",body:"You have received $450.00. To release the funds, confirm your card details and the security code on the back.",btn:"Claim payment",url:"https://paypa1-secure.top/claim?id=88213",phish:true,
+ flags:["paypa1 uses the digit 1 instead of l","Unexpected money used as bait","Asks for card security code – real companies never do","Suspicious .top domain"]},
+{from:"GitHub <noreply@github.com>",subj:"[GitHub] A new SSH key was added to your account",body:"A new SSH key was added to your account. If you did this, you can ignore this email. If not, review your keys in Settings > SSH and GPG keys.",btn:"",url:"",phish:false,
+ flags:["Genuine sender domain","Tells you to go to Settings yourself instead of pushing a link","Informational, no pressure"]},
+{from:"CEO Rahul Mehta <rahul.mehta.ceo@gmail.com>",subj:"Quick favour – urgent",body:"Hi, I'm in a meeting and cannot talk. Please buy 5 gift cards of ₹10,000 each and send me the codes right now. Keep this confidential.",btn:"",url:"",phish:true,
+ flags:["Executive writing from a free Gmail address","Gift-card payment request is a classic scam","Secrecy plus urgency (CEO fraud / BEC)","Verify through a second channel such as a call"]},
+{from:"Bank Alerts <alerts@hdfcbank.com>",subj:"Your statement for November is ready",body:"Your monthly statement is available. Log in to the official app or hdfcbank.com to view it. We will never ask for your PIN or OTP.",btn:"",url:"",phish:false,
+ flags:["Sender domain looks right and nothing is clickable","Directs you to the official app, not a link","Warns about PIN/OTP, which is consistent with real banks"]},
+{from:"Delivery <track@dhl-parcel-info.click>",subj:"Parcel on hold: pay ₹49 customs fee",body:"We could not deliver your parcel. Pay a small customs fee of ₹49 to release it today, or it will be returned.",btn:"Pay fee",url:"https://bit.ly/3xYzParcel",phish:true,
+ flags:["Domain is not dhl.com and ends in .click","Shortened link hides the real destination","Tiny fee is bait to capture card data","Pressure to act today"]},
+{from:"Google <no-reply@accounts.google.com>",subj:"Security alert: new sign-in on Windows",body:"Your Google Account was just signed in to from a new Windows device. If this was you, no action is needed. If not, secure your account at myaccount.google.com.",btn:"",url:"",phish:false,
+ flags:["Legitimate sender domain","Plain text address you can type yourself","No credentials requested"]}
+];
+
+// ---------- state ----------
+var st={i:0,score:0,correct:0,streak:0,answered:false,log:[]};
+
+function bar(){return el("div",{class:"bar"},[el("i",{style:"width:"+(st.i/S.length*100)+"%"})]);}
+
+function renderSim(){
+  view.textContent="";
+  if(st.i>=S.length){return renderResult();}
+  var s=S[st.i];
+  view.appendChild(el("div",{class:"meta"},[el("span",{text:"Email "+(st.i+1)+" of "+S.length}),el("span",{text:"Score: "+st.score+" · Streak: "+st.streak})]));
+  view.appendChild(bar());
+  var card=el("div",{class:"card"});
+  card.appendChild(el("div",{class:"mail-head"},[el("b",{text:s.subj}),el("span",{text:"From: "+s.from})]));
+  card.appendChild(el("p",{class:"body",text:s.body}));
+  if(s.btn){
+    var box=el("div",{});
+    card.appendChild(el("button",{class:"link",text:s.btn,onclick:function(){box.textContent="";box.appendChild(el("div",{class:"linkbox",text:"Link goes to: "+s.url}));}}));
+    card.appendChild(box);
+    card.appendChild(el("p",{class:"meta",text:"Tip: tap the button to preview the real link. Nothing is opened."}));
+  }
+  var fbBox=el("div",{});
+  var b1=el("button",{class:"btn",text:"Phishing",onclick:function(){answer(true)}});
+  var b2=el("button",{class:"btn fill",text:"Safe",onclick:function(){answer(false)}});
+  card.appendChild(el("div",{class:"row",id:"choices"},[b1,b2]));
+  card.appendChild(fbBox);
+  view.appendChild(card);
+  function answer(sayPhish){
+    if(st.answered)return;st.answered=true;b1.disabled=b2.disabled=true;
+    var ok=sayPhish===s.phish;
+    if(ok){st.correct++;st.streak++;st.score+=10+(st.streak>2?5:0);}else{st.streak=0;}
+    st.log.push(ok);
+    var title=ok?"Correct! This is "+(s.phish?"phishing.":"a safe email."):"Not quite. This is "+(s.phish?"phishing.":"a safe email.");
+    var ul=el("ul",{},s.flags.map(function(f){return el("li",{text:f})}));
+    var next=el("button",{class:"btn fill",text:st.i===S.length-1?"See results":"Next email",onclick:function(){st.i++;st.answered=false;renderSim();}});
+    fbBox.appendChild(el("div",{class:"fb "+(ok?"good":"bad"),role:"status"},[el("h3",{text:title}),el("div",{text:s.phish?"Red flags:":"Why it is safe:"}),ul]));
+    fbBox.appendChild(el("div",{class:"row"},[next]));
+  }
+}
+function renderResult(){
+  var pct=Math.round(st.correct/S.length*100);
+  var lvl=pct>=88?"Security champion":pct>=63?"Alert user":"Needs more practice";
+  var c=el("div",{class:"card"},[
+    el("h2",{text:"Your result"}),
+    el("div",{class:"big",text:st.correct+" / "+S.length}),
+    el("p",{text:lvl+" · "+st.score+" points · "+pct+"% accuracy"}),
+    el("p",{text:"Remember: check the sender domain, hover or preview links, never share OTPs or passwords, and verify urgent requests through another channel."}),
+    el("div",{class:"row"},[el("button",{class:"btn fill",text:"Try again",onclick:function(){st={i:0,score:0,correct:0,streak:0,answered:false,log:[]};renderSim();}}),
+    el("button",{class:"btn",text:"Open Analyzer",onclick:function(){go("ana")}})])]);
+  view.appendChild(c);
+}
+
+// ---------- analyzer ----------
+var BRANDS=["paypal","microsoft","google","amazon","apple","hdfc","sbi","dhl","netflix","facebook","instagram"];
+var BADTLD=["xyz","top","click","zip","tk","ml","gq","work","support","loan"];
+var SHORT=["bit.ly","tinyurl.com","t.co","goo.gl","is.gd","rb.gy","cutt.ly"];
+function analyzeUrl(raw){
+  var out=[],u;
+  raw=sanitize(raw);
+  try{u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw)?raw:"http://"+raw);}catch(e){return [{r:1,t:"This is not a valid URL."}];}
+  var h=u.hostname.toLowerCase(),parts=h.split("."),tld=parts[parts.length-1],root=parts.slice(-2).join(".");
+  if(u.protocol!=="https:")out.push({r:1,t:"Not HTTPS. Data can be read or changed in transit."});
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h))out.push({r:1,t:"Uses a raw IP address instead of a domain name."});
+  if(u.username||raw.indexOf("@")>-1)out.push({r:1,t:"Contains @ or credentials. The real host may differ from what you see first."});
+  if(h.indexOf("xn--")>-1)out.push({r:1,t:"Punycode (xn--) domain. Could be a look-alike using foreign characters."});
+  if(parts.length>3)out.push({r:1,t:"Many subdomains ("+parts.length+" levels). The real domain is "+root+"."});
+  if(BADTLD.indexOf(tld)>-1)out.push({r:1,t:"Uses the high-abuse .'"+tld+"' extension."});
+  if(SHORT.indexOf(h)>-1)out.push({r:1,t:"URL shortener hides the real destination."});
+  var flat=h.replace(/0/g,"o").replace(/1/g,"l").replace(/3/g,"e").replace(/5/g,"s").replace(/-/g,"");
+  var rn=root.split(".")[0].replace(/-/g,"");
+  BRANDS.forEach(function(b){if(rn!==b&&flat.indexOf(b)>-1)out.push({r:1,t:"Looks like it imitates \""+b+"\" but the real domain is "+root+"."});});
+  if(/(login|verify|secure|update|account|confirm|wallet)/i.test(u.pathname+h)&&out.length)out.push({r:1,t:"Sensitive keywords (login/verify/secure) combined with other red flags."});
+  if(raw.length>100)out.push({r:1,t:"Very long URL. Often used to hide the real domain."});
+  if(!out.length)out.push({r:0,t:"No obvious red flags. Still confirm the domain "+root+" is the one you expect."});
+  return out;
+}
+var URGENT=/(urgent|immediately|within 24|suspend|verify|final notice|act now|closed|locked|expire)/i;
+function analyzeHeaders(raw){
+  raw=sanitize(raw);var out=[];
+  function g(n){var m=raw.match(new RegExp("^"+n+":\\s*(.+)$","im"));return m?m[1].trim():"";}
+  function dom(s){var m=s.match(/@([a-z0-9.-]+)/i);return m?m[1].toLowerCase():"";}
+  var from=g("From"),rt=g("Reply-To"),ret=g("Return-Path"),subj=g("Subject"),auth=g("Authentication-Results")||raw;
+  if(!from)return [{r:1,t:"No From: header found. Paste the full header text."}];
+  var fd=dom(from);
+  if(rt&&dom(rt)!==fd)out.push({r:1,t:"Reply-To domain ("+dom(rt)+") differs from From ("+fd+"). Replies go elsewhere."});
+  if(ret&&dom(ret)!==fd)out.push({r:1,t:"Return-Path domain ("+dom(ret)+") differs from From ("+fd+")."});
+  ["spf","dkim","dmarc"].forEach(function(k){var m=auth.match(new RegExp(k+"=(\\w+)","i"));
+    if(m&&/fail|softfail|none|neutral/i.test(m[1]))out.push({r:1,t:k.toUpperCase()+" result is '"+m[1]+"'. Sender could not be verified."});
+    else if(m)out.push({r:0,t:k.toUpperCase()+" passed."});});
+  if(/(gmail|yahoo|outlook|hotmail)\.com/.test(fd)&&/(ceo|bank|support|admin|paypal|microsoft)/i.test(from))out.push({r:1,t:"Official-sounding name sent from a free mail provider."});
+  if(URGENT.test(subj))out.push({r:1,t:"Subject uses urgency or threat language."});
+  if(!out.length)out.push({r:0,t:"No mismatches found in the pasted headers."});
+  return out;
+}
+function showRes(box,list){box.textContent="";list.forEach(function(x){box.appendChild(el("div",{class:x.r?"r":"g",text:(x.r?"Red flag: ":"OK: ")+x.t}));});}
+function renderAna(){
+  view.textContent="";
+  var ub=el("div",{class:"res","aria-live":"polite"}),hb=el("div",{class:"res","aria-live":"polite"});
+  var ui=el("input",{type:"text",id:"u",autocomplete:"off",maxlength:"500",placeholder:"http://paypa1-secure.top/login"});
+  var ht=el("textarea",{id:"h",rows:"7",maxlength:"4000",placeholder:"From: PayPal <x@paypa1.com>\nReply-To: <y@evil.ru>\nSubject: URGENT verify\nAuthentication-Results: spf=fail dkim=none dmarc=fail"});
+  view.appendChild(el("div",{class:"card"},[el("h2",{text:"URL checker"}),el("label",{for:"u",text:"Paste a link (it is analysed as text, never opened)"}),ui,
+    el("div",{class:"row"},[el("button",{class:"btn fill",text:"Check link",onclick:function(){showRes(ub,analyzeUrl(ui.value))}}),el("button",{class:"btn",text:"Load example",onclick:function(){ui.value="http://paypal.com.secure-login.xyz@192.168.4.4/verify";showRes(ub,analyzeUrl(ui.value));}})]),ub]));
+  view.appendChild(el("div",{class:"card"},[el("h2",{text:"Email header analyzer"}),el("label",{for:"h",text:"Paste the raw email headers"}),ht,
+    el("div",{class:"row"},[el("button",{class:"btn fill",text:"Analyze headers",onclick:function(){showRes(hb,analyzeHeaders(ht.value))}}),el("button",{class:"btn",text:"Load example",onclick:function(){ht.value="From: \"PayPal\" <service@paypa1.com>\nReply-To: <refunds@mail-help.ru>\nReturn-Path: <bounce@mail-help.ru>\nSubject: URGENT: verify your account within 24 hours\nAuthentication-Results: spf=fail; dkim=none; dmarc=fail";showRes(hb,analyzeHeaders(ht.value));}})]),hb]));
+}
+
+// ---------- security documentation ----------
+function renderSec(){
+  view.textContent="";
+  var rows=[["Input sanitization","All user input is trimmed, stripped of control characters and length-limited. All output uses textContent, never innerHTML, so injected markup is shown as text and not executed."],
+  ["XSS","No eval, no inline event attributes, no innerHTML. Content Security Policy blocks everything except this page's own inline script/style."],
+  ["Strict CSP","default-src 'none'; script-src and style-src limited; base-uri 'none'; form-action 'none'; img-src data: only."],
+  ["CSRF","No state-changing requests and no forms (form-action 'none'). In the Flask/Node version: per-session CSRF tokens and SameSite=Strict cookies."],
+  ["Clickjacking","No framing needed; backend version sends X-Frame-Options: DENY / frame-ancestors 'none'."],
+  ["Link safety","Training links are never real anchors. The preview is plain text so users cannot be sent to a harmful site."],
+  ["Privacy","No cookies, no tracking, no data leaves the browser. Referrer policy is no-referrer."],
+  ["Backend headers (Flask/Node)","X-Content-Type-Options: nosniff, Strict-Transport-Security, Referrer-Policy, Permissions-Policy, plus the CSP above."]];
+  var tb=el("table",{},[el("thead",{},[el("tr",{},[el("th",{text:"Control"}),el("th",{text:"How it is implemented"})])]),el("tbody",{},rows.map(function(r){return el("tr",{},[el("td",{text:r[0]}),el("td",{text:r[1]})])}))]);
+  view.appendChild(el("div",{class:"card"},[el("h2",{text:"Security controls"}),el("p",{text:"Mapped to the OWASP Top 10 and Secure Headers guidance."}),el("div",{class:"scroll"},[tb])]));
+  var tips=["Check the sender's real domain, not only the display name.","Preview links before opening. Does the domain match the company?","Be careful when a message rushes you or threatens you.","Never share OTPs, PINs or passwords by email or chat.","Verify surprising requests through a second channel.","Report suspicious emails to your IT or security team."];
+  view.appendChild(el("div",{class:"card"},[el("h2",{text:"Quick rules"}),el("ul",{},tips.map(function(t){return el("li",{text:t})}))]));
+}
+
+// ---------- routing ----------
+function go(t){
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.setAttribute("aria-selected",b.getAttribute("data-t")===t?"true":"false")});
+  if(t==="sim")renderSim();else if(t==="ana")renderAna();else renderSec();
+  try{if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);}catch(e){}
+}
+document.getElementById("tabs").addEventListener("click",function(e){var t=e.target.getAttribute&&e.target.getAttribute("data-t");if(t)go(t);});
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(["sim","ana","sec"].indexOf(h)>-1)go(h);});
+var h0=location.hash.slice(1);go(["sim","ana","sec"].indexOf(h0)>-1?h0:"sim");
+</script>
+</body>
+</html>
